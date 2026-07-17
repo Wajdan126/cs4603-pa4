@@ -134,9 +134,33 @@ For example, instead of “find relevant financial data,” the query should bec
 
 ### Bonus A / B / C (if attempted)
 
-### Bonus A — CI/CD Pipeline
+### Bonus A
 1. The deploy step should only run on `main` because `main` represents reviewed and accepted code. Feature branches are still experimental and may contain incomplete changes, failing tests, or debugging code. Deploying from feature branches could overwrite the live serving endpoint with unreviewed work. Restricting deployment to `main` makes the merge into `main` the explicit signal that the model is ready for production.
 
 2. I would add an evaluation gate between the test job and the deploy job. The pipeline would run the new model against a held-out set of financial questions and compare its answer accuracy, citation quality, and calculation correctness against the currently deployed model. If the new model performs worse than the current version or falls below a required threshold, the workflow should fail before deployment. This prevents a technically valid model from replacing the live endpoint when its answer quality is worse.
 
+### Bonus B
+1. The agents.deploy() approach reduces deployment code by provisioning the serving endpoint and Review App through one SDK call. It also integrates the deployed agent with tracing and human-feedback workflows. The manual MLflow and serving-endpoint approach provides more direct control over endpoint configuration, served entities, traffic routing, and update behavior. However, it requires more deployment code and more manual troubleshooting.
 
+2. I would connect Review App feedback to the corresponding MLflow traces and group negative ratings by failure type. The trace would show whether the problem came from planning, routing, retrieval, calculation, or synthesis. I would add failed examples to an evaluation dataset, improve the relevant prompt or component, and compare the new version against the deployed baseline. I would deploy only when answer accuracy, citation quality, and calculation correctness improve, then continue collecting feedback.
+
+
+### Bonus B Evidence
+
+## The Review App successfully answered retrieval, calculation, and combined retrieval-calculation queries using model version 15. The deployed agent displayed document sources and accepted feedback for its responses.
+
+![Bonus B Review App queries](Screenshots/Bonus_B_Querying_1.png)
+![Bonus B Review App queries](Screenshots/Bonus_B_Querying_2.png)
+![Bonus B Review App queries](Screenshots/Bonus_B_Querying_3.png)
+![Bonus B Review App queries](Screenshots/Bonus_B_Querying_4.png)
+![Bonus B Review App queries](Screenshots/Bonus_B_Querying_5.png)
+
+
+
+
+## MLflow recorded the deployed agent's traces. The traces show successful requests, retrieval and calculation operations, response latency, and saved user feedback.
+
+![Bonus B MLflow traces](Screenshots/Bonus_B_Ml_flow_trace1.png)
+![Bonus B MLflow traces](Screenshots/Bonus_B_Ml_flow_trace2.png)
+![Bonus B MLflow traces](Screenshots/Bonus_B_Ml_flow_trace3.png)
+![Bonus B MLflow traces](Screenshots/Bonus_B_ML_flow_trace4.png)
